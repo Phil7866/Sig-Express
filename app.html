@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG Express - Calculez vos Soldes Intermédiaires de Gestion en 1 clic</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Analysez gratuitement vos Soldes Intermédiaires de Gestion (SIG) à partir de votre balance comptable. Benchmarks sectoriels, diagnostic automatique, simulations et export PDF.">
+    <meta name="keywords" content="SIG, soldes intermédiaires de gestion, comptabilité, EBE, valeur ajoutée, marge commerciale, analyse financière, TPE, PME, entrepreneur">
+    <meta name="author" content="SIG Express">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sig-express.netlify.app/">
+    <meta property="og:title" content="SIG Express - Vos SIG en 1 clic">
+    <meta property="og:description" content="Calculez gratuitement vos Soldes Intermédiaires de Gestion avec benchmarks sectoriels et diagnostic automatique.">
+    <meta property="og:image" content="https://sig-express.netlify.app/og-image.png">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SIG Express - Vos SIG en 1 clic">
+    <meta name="twitter:description" content="Calculez gratuitement vos Soldes Intermédiaires de Gestion avec benchmarks sectoriels.">
+    
+    <!-- Favicon SVG inline -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Outfit', 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+        
+        #root {
+            min-height: 100vh;
+        }
+        
+        input, button, select {
+            font-family: inherit;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #e94560 !important;
+        }
+        
+        button {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #2d3436;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e94560;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e94560;
+            cursor: pointer;
+            border: none;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease forwards;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(233, 69, 96, 0.5);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(233, 69, 96, 0.8);
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useCallback, useRef, useEffect } = React;
+
+        // Base de données des benchmarks sectoriels par famille APE
+        const BENCHMARKS_APE = {
+            '47': { label: 'Commerce de détail', marge_commerciale: 32, valeur_ajoutee: 28, ebe: 8, resultat_exploitation: 5, resultat_net: 3 },
+            '46': { label: 'Commerce de gros', marge_commerciale: 22, valeur_ajoutee: 18, ebe: 6, resultat_exploitation: 4, resultat_net: 2.5 },
+            '45': { label: 'Commerce automobile', marge_commerciale: 15, valeur_ajoutee: 14, ebe: 5, resultat_exploitation: 3, resultat_net: 2 },
+            '62': { label: 'Programmation informatique', marge_commerciale: 0, valeur_ajoutee: 55, ebe: 18, resultat_exploitation: 14, resultat_net: 10 },
+            '69': { label: 'Activités comptables', marge_commerciale: 0, valeur_ajoutee: 58, ebe: 20, resultat_exploitation: 15, resultat_net: 11 },
+            '70': { label: 'Conseil de gestion', marge_commerciale: 0, valeur_ajoutee: 60, ebe: 22, resultat_exploitation: 18, resultat_net: 12 },
+            '71': { label: 'Architecture / Ingénierie', marge_commerciale: 0, valeur_ajoutee: 52, ebe: 15, resultat_exploitation: 12, resultat_net: 8 },
+            '73': { label: 'Publicité / Études de marché', marge_commerciale: 0, valeur_ajoutee: 48, ebe: 12, resultat_exploitation: 9, resultat_net: 6 },
+            '74': { label: 'Autres activités spécialisées', marge_commerciale: 0, valeur_ajoutee: 50, ebe: 14, resultat_exploitation: 10, resultat_net: 7 },
+            '78': { label: 'Activités liées à l\'emploi', marge_commerciale: 0, valeur_ajoutee: 22, ebe: 5, resultat_exploitation: 3, resultat_net: 2 },
+            '82': { label: 'Services administratifs', marge_commerciale: 0, valeur_ajoutee: 45, ebe: 10, resultat_exploitation: 7, resultat_net: 5 },
+            '41': { label: 'Construction de bâtiments', marge_commerciale: 0, valeur_ajoutee: 28, ebe: 7, resultat_exploitation: 4, resultat_net: 2.5 },
+            '42': { label: 'Génie civil', marge_commerciale: 0, valeur_ajoutee: 30, ebe: 8, resultat_exploitation: 5, resultat_net: 3 },
+            '43': { label: 'Travaux de construction spécialisés', marge_commerciale: 0, valeur_ajoutee: 35, ebe: 9, resultat_exploitation: 6, resultat_net: 4 },
+            '10': { label: 'Industries alimentaires', marge_commerciale: 25, valeur_ajoutee: 22, ebe: 8, resultat_exploitation: 5, resultat_net: 3 },
+            '25': { label: 'Fabrication produits métalliques', marge_commerciale: 0, valeur_ajoutee: 38, ebe: 10, resultat_exploitation: 6, resultat_net: 4 },
+            '28': { label: 'Fabrication machines', marge_commerciale: 0, valeur_ajoutee: 35, ebe: 9, resultat_exploitation: 5, resultat_net: 3.5 },
+            '55': { label: 'Hébergement', marge_commerciale: 0, valeur_ajoutee: 45, ebe: 15, resultat_exploitation: 8, resultat_net: 5 },
+            '56': { label: 'Restauration', marge_commerciale: 68, valeur_ajoutee: 42, ebe: 10, resultat_exploitation: 5, resultat_net: 3 },
+            '49': { label: 'Transports terrestres', marge_commerciale: 0, valeur_ajoutee: 38, ebe: 8, resultat_exploitation: 4, resultat_net: 2.5 },
+            '86': { label: 'Activités pour la santé', marge_commerciale: 0, valeur_ajoutee: 55, ebe: 18, resultat_exploitation: 14, resultat_net: 10 },
+            '68': { label: 'Activités immobilières', marge_commerciale: 0, valeur_ajoutee: 65, ebe: 35, resultat_exploitation: 28, resultat_net: 20 },
+            '85': { label: 'Enseignement', marge_commerciale: 0, valeur_ajoutee: 58, ebe: 16, resultat_exploitation: 12, resultat_net: 8 },
+            '64': { label: 'Services financiers', marge_commerciale: 0, valeur_ajoutee: 52, ebe: 25, resultat_exploitation: 20, resultat_net: 15 },
+            '66': { label: 'Assurance', marge_commerciale: 0, valeur_ajoutee: 48, ebe: 22, resultat_exploitation: 18, resultat_net: 12 },
+            '93': { label: 'Activités sportives', marge_commerciale: 0, valeur_ajoutee: 50, ebe: 12, resultat_exploitation: 8, resultat_net: 5 },
+            '96': { label: 'Services personnels', marge_commerciale: 0, valeur_ajoutee: 55, ebe: 15, resultat_exploitation: 10, resultat_net: 7 },
+            'default': { label: 'Moyenne tous secteurs', marge_commerciale: 20, valeur_ajoutee: 35, ebe: 12, resultat_exploitation: 8, resultat_net: 5 }
+        };
+
+        // Mapping simplifié des comptes PCG vers les catégories
+        const COMPTE_MAPPING = {
+            '701': 'ventes_marchandises', '702': 'ventes_marchandises', '703': 'ventes_marchandises',
+            '704': 'production_vendue', '705': 'production_vendue', '706': 'production_vendue',
+            '707': 'ventes_marchandises', '708': 'production_vendue', '709': 'rabais_ristournes_accordes',
+            '71': 'production_stockee', '72': 'production_immobilisee', '74': 'subventions_exploitation',
+            '75': 'autres_produits_gestion', '76': 'produits_financiers', '77': 'produits_exceptionnels',
+            '78': 'reprises_provisions', '79': 'transferts_charges',
+            '601': 'achats_marchandises', '602': 'achats_marchandises', '603': 'variation_stocks',
+            '604': 'achats_etudes', '605': 'achats_materiels', '606': 'achats_non_stockes',
+            '607': 'achats_marchandises', '608': 'frais_accessoires', '609': 'rabais_ristournes_obtenus',
+            '61': 'services_exterieurs', '62': 'autres_services_exterieurs', '63': 'impots_taxes',
+            '64': 'charges_personnel', '65': 'autres_charges_gestion', '66': 'charges_financieres',
+            '67': 'charges_exceptionnelles', '68': 'dotations_provisions', '69': 'participation_impots'
+        };
+
+        const SIGExpress = () => {
+            const [step, setStep] = useState(1);
+            const [entreprise, setEntreprise] = useState({ nom: '', ape: '' });
+            const [balanceN, setBalanceN] = useState([]);
+            const [balanceN1, setBalanceN1] = useState([]);
+            const [sigResultats, setSigResultats] = useState(null);
+            const [sigResultatsN1, setSigResultatsN1] = useState(null);
+            const [simulations, setSimulations] = useState({ achats: 0, ca: 0, charges_ext: 0, personnel: 0 });
+            const [showSimulation, setShowSimulation] = useState(false);
+            const [dragActive, setDragActive] = useState(false);
+            const fileInputN = useRef(null);
+            const fileInputN1 = useRef(null);
+
+            const getBenchmark = useCallback(() => {
+                const code2 = entreprise.ape.substring(0, 2);
+                return BENCHMARKS_APE[code2] || BENCHMARKS_APE['default'];
+            }, [entreprise.ape]);
+
+            const parseCSV = (text) => {
+                const lines = text.trim().split('\n');
+                const headers = lines[0].split(';').map(h => h.trim().toLowerCase().replace(/"/g, '').normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+                
+                return lines.slice(1).map(line => {
+                    const values = line.split(';').map(v => v.trim().replace(/"/g, ''));
+                    const obj = {};
+                    headers.forEach((h, i) => {
+                        obj[h] = values[i] || '';
+                    });
+                    return obj;
+                }).filter(row => row.compte || row.numero || row.code);
+            };
+
+            const classifyCompte = (compte) => {
+                const code = (compte.compte || compte.numero || compte.code || '').toString().trim();
+                if (COMPTE_MAPPING[code.substring(0, 3)]) return COMPTE_MAPPING[code.substring(0, 3)];
+                if (COMPTE_MAPPING[code.substring(0, 2)]) return COMPTE_MAPPING[code.substring(0, 2)];
+                return 'non_classe';
+            };
+
+            const calculerSIG = useCallback((balance, simuAdjust = {}) => {
+                const totaux = {
+                    ventes_marchandises: 0, achats_marchandises: 0, variation_stocks: 0,
+                    production_vendue: 0, production_stockee: 0, production_immobilisee: 0,
+                    subventions_exploitation: 0, achats_etudes: 0, achats_materiels: 0,
+                    achats_non_stockes: 0, services_exterieurs: 0, autres_services_exterieurs: 0,
+                    impots_taxes: 0, charges_personnel: 0, autres_produits_gestion: 0,
+                    autres_charges_gestion: 0, produits_financiers: 0, charges_financieres: 0,
+                    produits_exceptionnels: 0, charges_exceptionnelles: 0, dotations_provisions: 0,
+                    reprises_provisions: 0, participation_impots: 0, rabais_ristournes_accordes: 0,
+                    rabais_ristournes_obtenus: 0, frais_accessoires: 0, transferts_charges: 0
+                };
+
+                balance.forEach(ligne => {
+                    const categorie = classifyCompte(ligne);
+                    const debit = parseFloat((ligne.debit || ligne.débit || '0').toString().replace(/\s/g, '').replace(',', '.')) || 0;
+                    const credit = parseFloat((ligne.credit || ligne.crédit || '0').toString().replace(/\s/g, '').replace(',', '.')) || 0;
+                    const solde = parseFloat((ligne.solde || '0').toString().replace(/\s/g, '').replace(',', '.')) || 0;
+                    
+                    const code = (ligne.compte || ligne.numero || ligne.code || '').toString();
+                    const isClasse7 = code.startsWith('7');
+                    const isClasse6 = code.startsWith('6');
+                    
+                    let montant;
+                    if (solde !== 0) {
+                        montant = Math.abs(solde);
+                    } else if (isClasse7) {
+                        montant = credit - debit;
+                    } else if (isClasse6) {
+                        montant = debit - credit;
+                    } else {
+                        montant = Math.abs(debit - credit);
+                    }
+
+                    if (totaux.hasOwnProperty(categorie)) {
+                        totaux[categorie] += montant;
+                    }
+                });
+
+                // Appliquer les simulations
+                const adjAchats = 1 + (simuAdjust.achats || 0) / 100;
+                const adjCA = 1 + (simuAdjust.ca || 0) / 100;
+                const adjChargesExt = 1 + (simuAdjust.charges_ext || 0) / 100;
+                const adjPersonnel = 1 + (simuAdjust.personnel || 0) / 100;
+
+                totaux.ventes_marchandises *= adjCA;
+                totaux.production_vendue *= adjCA;
+                totaux.achats_marchandises *= adjAchats;
+                totaux.services_exterieurs *= adjChargesExt;
+                totaux.autres_services_exterieurs *= adjChargesExt;
+                totaux.charges_personnel *= adjPersonnel;
+
+                // Calcul des SIG
+                const chiffreAffaires = totaux.ventes_marchandises + totaux.production_vendue - totaux.rabais_ristournes_accordes;
+                const margeCommerciale = totaux.ventes_marchandises - totaux.achats_marchandises - totaux.variation_stocks + totaux.rabais_ristournes_obtenus;
+                const productionExercice = totaux.production_vendue + totaux.production_stockee + totaux.production_immobilisee;
+                const consommationsExternes = totaux.achats_etudes + totaux.achats_materiels + totaux.achats_non_stockes + 
+                                               totaux.services_exterieurs + totaux.autres_services_exterieurs + totaux.frais_accessoires;
+                const valeurAjoutee = margeCommerciale + productionExercice - consommationsExternes;
+                const ebe = valeurAjoutee + totaux.subventions_exploitation - totaux.impots_taxes - totaux.charges_personnel;
+                const resultatExploitation = ebe + totaux.autres_produits_gestion + totaux.reprises_provisions + totaux.transferts_charges
+                                              - totaux.autres_charges_gestion - totaux.dotations_provisions;
+                const resultatFinancier = totaux.produits_financiers - totaux.charges_financieres;
+                const resultatCourant = resultatExploitation + resultatFinancier;
+                const resultatExceptionnel = totaux.produits_exceptionnels - totaux.charges_exceptionnelles;
+                const resultatNet = resultatCourant + resultatExceptionnel - totaux.participation_impots;
+
+                return {
+                    chiffre_affaires: chiffreAffaires,
+                    marge_commerciale: margeCommerciale,
+                    production_exercice: productionExercice,
+                    valeur_ajoutee: valeurAjoutee,
+                    ebe: ebe,
+                    resultat_exploitation: resultatExploitation,
+                    resultat_financier: resultatFinancier,
+                    resultat_courant: resultatCourant,
+                    resultat_exceptionnel: resultatExceptionnel,
+                    resultat_net: resultatNet,
+                    pct_marge_commerciale: chiffreAffaires > 0 ? (margeCommerciale / chiffreAffaires) * 100 : 0,
+                    pct_valeur_ajoutee: chiffreAffaires > 0 ? (valeurAjoutee / chiffreAffaires) * 100 : 0,
+                    pct_ebe: chiffreAffaires > 0 ? (ebe / chiffreAffaires) * 100 : 0,
+                    pct_resultat_exploitation: chiffreAffaires > 0 ? (resultatExploitation / chiffreAffaires) * 100 : 0,
+                    pct_resultat_net: chiffreAffaires > 0 ? (resultatNet / chiffreAffaires) * 100 : 0
+                };
+            }, []);
+
+            const calculerScore = useCallback((sig) => {
+                const benchmark = getBenchmark();
+                let score = 50;
+                
+                const comparaisons = [
+                    { val: sig.pct_valeur_ajoutee, bench: benchmark.valeur_ajoutee, poids: 25 },
+                    { val: sig.pct_ebe, bench: benchmark.ebe, poids: 30 },
+                    { val: sig.pct_resultat_exploitation, bench: benchmark.resultat_exploitation, poids: 25 },
+                    { val: sig.pct_resultat_net, bench: benchmark.resultat_net, poids: 20 }
+                ];
+
+                comparaisons.forEach(({ val, bench, poids }) => {
+                    const ecart = val - bench;
+                    const bonus = Math.min(Math.max(ecart * 2, -poids), poids);
+                    score += bonus;
+                });
+
+                return Math.min(Math.max(Math.round(score), 0), 100);
+            }, [getBenchmark]);
+
+            const genererDiagnostic = useCallback((sig, score) => {
+                const benchmark = getBenchmark();
+                const diagnostics = [];
+
+                const ecartEBE = sig.pct_ebe - benchmark.ebe;
+                if (ecartEBE > 3) {
+                    diagnostics.push(`✅ Excellente maîtrise opérationnelle : votre EBE (${sig.pct_ebe.toFixed(1)}%) dépasse la moyenne sectorielle de ${ecartEBE.toFixed(1)} points.`);
+                } else if (ecartEBE < -3) {
+                    diagnostics.push(`⚠️ Attention à votre EBE (${sig.pct_ebe.toFixed(1)}%) : il est inférieur de ${Math.abs(ecartEBE).toFixed(1)} points à la moyenne du secteur. Analysez vos charges de personnel et consommations externes.`);
+                }
+
+                const ecartVA = sig.pct_valeur_ajoutee - benchmark.valeur_ajoutee;
+                if (ecartVA < -5) {
+                    diagnostics.push(`📉 Valeur Ajoutée en retrait (${sig.pct_valeur_ajoutee.toFixed(1)}% vs ${benchmark.valeur_ajoutee}% secteur) : vérifiez vos coûts d'achats et consommations externes.`);
+                } else if (ecartVA > 5) {
+                    diagnostics.push(`📈 Bonne création de valeur : votre VA (${sig.pct_valeur_ajoutee.toFixed(1)}%) est supérieure au secteur.`);
+                }
+
+                const ecartRN = sig.pct_resultat_net - benchmark.resultat_net;
+                if (sig.pct_resultat_net < 0) {
+                    diagnostics.push(`🔴 Résultat net négatif : l'entreprise est en perte. Actions correctives urgentes nécessaires.`);
+                } else if (ecartRN > 3) {
+                    diagnostics.push(`🏆 Rentabilité excellente : votre résultat net (${sig.pct_resultat_net.toFixed(1)}%) surperforme le secteur.`);
+                }
+
+                if (score >= 80) {
+                    diagnostics.unshift(`🌟 Score de santé : ${score}/100 - Performance remarquable !`);
+                } else if (score >= 60) {
+                    diagnostics.unshift(`✅ Score de santé : ${score}/100 - Bonne situation globale.`);
+                } else if (score >= 40) {
+                    diagnostics.unshift(`⚠️ Score de santé : ${score}/100 - Des améliorations sont possibles.`);
+                } else {
+                    diagnostics.unshift(`🚨 Score de santé : ${score}/100 - Situation préoccupante, actions nécessaires.`);
+                }
+
+                return diagnostics;
+            }, [getBenchmark]);
+
+            const handleFileN = (e) => {
+                const file = e.target.files?.[0];
+                if (file) processFile(file, 'N');
+            };
+
+            const handleFileN1 = (e) => {
+                const file = e.target.files?.[0];
+                if (file) processFile(file, 'N1');
+            };
+
+            const processFile = (file, type) => {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    const data = parseCSV(evt.target.result);
+                    if (type === 'N') {
+                        setBalanceN(data);
+                        const sig = calculerSIG(data);
+                        setSigResultats(sig);
+                        setStep(3);
+                    } else {
+                        setBalanceN1(data);
+                        const sig = calculerSIG(data);
+                        setSigResultatsN1(sig);
+                    }
+                };
+                reader.readAsText(file, 'UTF-8');
+            };
+
+            const handleDrag = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.type === "dragenter" || e.type === "dragover") {
+                    setDragActive(true);
+                } else if (e.type === "dragleave") {
+                    setDragActive(false);
+                }
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragActive(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) processFile(file, 'N');
+            };
+
+            const handleSimulation = () => {
+                if (balanceN.length > 0) {
+                    const sig = calculerSIG(balanceN, simulations);
+                    setSigResultats(sig);
+                }
+            };
+
+            const resetSimulations = () => {
+                setSimulations({ achats: 0, ca: 0, charges_ext: 0, personnel: 0 });
+                if (balanceN.length > 0) {
+                    const sig = calculerSIG(balanceN);
+                    setSigResultats(sig);
+                }
+            };
+
+            const exportPDF = () => {
+                const printContent = document.getElementById('rapport-sig');
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Rapport SIG - ${entreprise.nom}</title>
+                            <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+                            <style>
+                                body { font-family: 'Outfit', 'Segoe UI', sans-serif; padding: 40px; color: #1a1a2e; max-width: 900px; margin: 0 auto; }
+                                h1 { color: #16213e; border-bottom: 3px solid #e94560; padding-bottom: 15px; margin-bottom: 20px; }
+                                h2 { color: #0f3460; margin-top: 30px; font-size: 18px; }
+                                h3 { color: #16213e; margin-top: 25px; }
+                                table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+                                th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+                                th { background: #16213e; color: white; font-weight: 600; }
+                                tr:nth-child(even) { background: #f8f9fa; }
+                                .highlight { background: #fff5f7 !important; font-weight: 600; }
+                                .positive { color: #00b894; }
+                                .negative { color: #e94560; }
+                                .score-box { background: linear-gradient(135deg, #16213e, #0f3460); color: white; padding: 30px; border-radius: 15px; text-align: center; margin: 25px 0; }
+                                .score-value { font-size: 48px; font-weight: 800; }
+                                .diagnostic { background: #f8f9fa; padding: 15px 20px; border-radius: 10px; margin: 10px 0; border-left: 4px solid #e94560; font-size: 14px; line-height: 1.6; }
+                                .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; color: #666; }
+                                .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+                                .kpi-box { background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center; }
+                                .kpi-value { font-size: 24px; font-weight: 700; color: #16213e; }
+                                .kpi-label { font-size: 12px; color: #666; margin-top: 5px; }
+                                @media print { 
+                                    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+                                    .score-box { -webkit-print-color-adjust: exact; }
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <h1>📊 Rapport SIG Express</h1>
+                            <div class="header-info">
+                                <div><strong>Entreprise :</strong> ${entreprise.nom}</div>
+                                <div><strong>Code APE :</strong> ${entreprise.ape}</div>
+                                <div><strong>Date :</strong> ${new Date().toLocaleDateString('fr-FR')}</div>
+                            </div>
+                            <p><strong>Secteur :</strong> ${getBenchmark().label}</p>
+                            ${printContent.innerHTML}
+                            <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #999; text-align: center;">
+                                Rapport généré par SIG Express • sig-express.netlify.app
+                            </div>
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                setTimeout(() => printWindow.print(), 500);
+            };
+
+            const formatMoney = (val) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val);
+            const formatPct = (val) => val.toFixed(1) + '%';
+
+            const CompareIndicator = ({ value, benchmark }) => {
+                const diff = value - benchmark;
+                const threshold = 1;
+                
+                if (Math.abs(diff) < threshold) {
+                    return <span style={{ color: '#f39c12', fontWeight: 'bold' }}>🟡 =</span>;
+                } else if (diff > 0) {
+                    return <span style={{ color: '#00b894', fontWeight: 'bold' }}>🟢 +{Math.abs(diff).toFixed(1)}pts</span>;
+                } else {
+                    return <span style={{ color: '#e94560', fontWeight: 'bold' }}>🔴 {diff.toFixed(1)}pts</span>;
+                }
+            };
+
+            const ScoreGauge = ({ score }) => {
+                const [animatedScore, setAnimatedScore] = useState(0);
+                
+                useEffect(() => {
+                    const timer = setTimeout(() => setAnimatedScore(score), 100);
+                    return () => clearTimeout(timer);
+                }, [score]);
+
+                const getColor = (s) => {
+                    if (s >= 80) return '#00b894';
+                    if (s >= 60) return '#00cec9';
+                    if (s >= 40) return '#fdcb6e';
+                    return '#e94560';
+                };
+                
+                const getLabel = (s) => {
+                    if (s >= 80) return 'Excellent';
+                    if (s >= 60) return 'Bon';
+                    if (s >= 40) return 'À améliorer';
+                    return 'Critique';
+                };
+
+                return (
+                    <div style={{
+                        background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
+                        borderRadius: '20px',
+                        padding: '30px',
+                        textAlign: 'center',
+                        boxShadow: '0 10px 40px rgba(0,0,0,0.3)'
+                    }}>
+                        <div style={{ color: '#a0a0a0', marginBottom: '10px', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                            Score de Santé Financière
+                        </div>
+                        <div style={{
+                            fontSize: '72px',
+                            fontWeight: '800',
+                            color: getColor(animatedScore),
+                            textShadow: `0 0 30px ${getColor(animatedScore)}50`,
+                            transition: 'all 0.5s ease'
+                        }}>
+                            {animatedScore}
+                        </div>
+                        <div style={{
+                            width: '100%',
+                            height: '12px',
+                            background: '#2d3436',
+                            borderRadius: '6px',
+                            overflow: 'hidden',
+                            margin: '15px 0'
+                        }}>
+                            <div style={{
+                                width: `${animatedScore}%`,
+                                height: '100%',
+                                background: `linear-gradient(90deg, ${getColor(animatedScore)}, ${getColor(animatedScore)}aa)`,
+                                borderRadius: '6px',
+                                transition: 'width 1s ease-out'
+                            }} />
+                        </div>
+                        <div style={{ color: getColor(animatedScore), fontWeight: '600', fontSize: '18px' }}>
+                            {getLabel(animatedScore)}
+                        </div>
+                    </div>
+                );
+            };
+
+            const Evolution = ({ valN, valN1 }) => {
+                if (valN1 === undefined || valN1 === null) return null;
+                const diff = valN - valN1;
+                const pctChange = valN1 !== 0 ? ((diff / Math.abs(valN1)) * 100) : 0;
+                
+                return (
+                    <span style={{ 
+                        marginLeft: '10px', 
+                        fontSize: '12px',
+                        color: diff >= 0 ? '#00b894' : '#e94560'
+                    }}>
+                        {diff >= 0 ? '↗️' : '↘️'} {pctChange >= 0 ? '+' : ''}{pctChange.toFixed(1)}%
+                    </span>
+                );
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', padding: '20px' }}>
+                    {/* Header */}
+                    <div style={{ textAlign: 'center', marginBottom: '40px' }} className="fade-in">
+                        <h1 style={{
+                            fontSize: 'clamp(32px, 8vw, 48px)',
+                            fontWeight: '800',
+                            margin: '0',
+                            background: 'linear-gradient(135deg, #e94560, #ff6b6b)',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            textShadow: '0 0 60px rgba(233, 69, 96, 0.5)'
+                        }}>
+                            SIG Express
+                        </h1>
+                        <p style={{ color: '#a0a0a0', margin: '10px 0 0', fontSize: '16px' }}>
+                            Analysez vos Soldes Intermédiaires de Gestion en quelques clics
+                        </p>
+                    </div>
+
+                    {/* Step 1: Informations entreprise */}
+                    {step === 1 && (
+                        <div className="fade-in" style={{
+                            maxWidth: '500px',
+                            margin: '0 auto',
+                            background: 'rgba(255,255,255,0.05)',
+                            borderRadius: '20px',
+                            padding: '40px',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255,255,255,0.1)'
+                        }}>
+                            <h2 style={{ marginTop: 0, marginBottom: '30px', fontSize: '24px' }}>
+                                🏢 Informations de l'entreprise
+                            </h2>
+                            
+                            <div style={{ marginBottom: '25px' }}>
+                                <label style={{ display: 'block', marginBottom: '8px', color: '#a0a0a0', fontSize: '14px' }}>
+                                    Nom de l'entreprise
+                                </label>
+                                <input
+                                    type="text"
+                                    value={entreprise.nom}
+                                    onChange={(e) => setEntreprise({ ...entreprise, nom: e.target.value })}
+                                    placeholder="Ma Super Entreprise"
+                                    style={{
+                                        width: '100%',
+                                        padding: '15px 20px',
+                                        fontSize: '16px',
+                                        border: '2px solid rgba(255,255,255,0.1)',
+                                        borderRadius: '12px',
+                                        background: 'rgba(255,255,255,0.05)',
+                                        color: '#fff'
+                                    }}
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '30px' }}>
+                                <label style={{ display: 'block', marginBottom: '8px', color: '#a0a0a0', fontSize: '14px' }}>
+                                    Code APE (ex: 7022Z)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={entreprise.ape}
+                                    onChange={(e) => setEntreprise({ ...entreprise, ape: e.target.value.toUpperCase() })}
+                                    placeholder="7022Z"
+                                    maxLength={6}
+                                    style={{
+                                        width: '100%',
+                                        padding: '15px 20px',
+                                        fontSize: '16px',
+                                        border: '2px solid rgba(255,255,255,0.1)',
+                                        borderRadius: '12px',
+                                        background: 'rgba(255,255,255,0.05)',
+                                        color: '#fff'
+                                    }}
+                                />
+                                {entreprise.ape.length >= 2 && (
+                                    <div style={{ marginTop: '10px', color: '#00b894', fontSize: '14px' }} className="slide-in">
+                                        📊 Secteur : {getBenchmark().label}
+                                    </div>
+                                )}
+                            </div>
+
+                            <button
+                                onClick={() => setStep(2)}
+                                disabled={!entreprise.nom || entreprise.ape.length < 2}
+                                style={{
+                                    width: '100%',
+                                    padding: '18px',
+                                    fontSize: '18px',
+                                    fontWeight: '600',
+                                    border: 'none',
+                                    borderRadius: '12px',
+                                    background: entreprise.nom && entreprise.ape.length >= 2 
+                                        ? 'linear-gradient(135deg, #e94560, #ff6b6b)' 
+                                        : '#2d3436',
+                                    color: '#fff',
+                                    opacity: entreprise.nom && entreprise.ape.length >= 2 ? 1 : 0.5
+                                }}
+                            >
+                                Continuer →
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Step 2: Upload CSV */}
+                    {step === 2 && (
+                        <div className="fade-in" style={{
+                            maxWidth: '600px',
+                            margin: '0 auto',
+                            background: 'rgba(255,255,255,0.05)',
+                            borderRadius: '20px',
+                            padding: '40px',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255,255,255,0.1)'
+                        }}>
+                            <h2 style={{ marginTop: 0, marginBottom: '10px', fontSize: '24px' }}>
+                                📄 Importez votre balance
+                            </h2>
+                            <p style={{ color: '#a0a0a0', marginBottom: '30px', lineHeight: '1.6' }}>
+                                Format CSV avec séparateur point-virgule (;)<br/>
+                                Colonnes attendues : <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px' }}>compte</code>, <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px' }}>libelle</code>, <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px' }}>debit</code>, <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px' }}>credit</code>
+                            </p>
+
+                            {/* Zone de drop */}
+                            <div 
+                                style={{
+                                    border: `2px dashed ${dragActive ? '#e94560' : 'rgba(233, 69, 96, 0.5)'}`,
+                                    borderRadius: '15px',
+                                    padding: '50px 40px',
+                                    textAlign: 'center',
+                                    marginBottom: '20px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.3s ease',
+                                    background: dragActive ? 'rgba(233, 69, 96, 0.1)' : 'transparent'
+                                }}
+                                onClick={() => fileInputN.current.click()}
+                                onDragEnter={handleDrag}
+                                onDragLeave={handleDrag}
+                                onDragOver={handleDrag}
+                                onDrop={handleDrop}
+                            >
+                                <input
+                                    ref={fileInputN}
+                                    type="file"
+                                    accept=".csv"
+                                    onChange={handleFileN}
+                                    style={{ display: 'none' }}
+                                />
+                                <div style={{ fontSize: '56px', marginBottom: '15px' }}>📁</div>
+                                <div style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px' }}>
+                                    Balance Année N (obligatoire)
+                                </div>
+                                <div style={{ color: '#a0a0a0', fontSize: '14px' }}>
+                                    Cliquez ou glissez-déposez votre fichier CSV
+                                </div>
+                                {balanceN.length > 0 && (
+                                    <div style={{ color: '#00b894', marginTop: '15px', fontWeight: '500' }} className="slide-in">
+                                        ✅ {balanceN.length} lignes importées
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Fichier N-1 optionnel */}
+                            <div style={{
+                                border: '2px dashed rgba(255,255,255,0.2)',
+                                borderRadius: '15px',
+                                padding: '25px',
+                                textAlign: 'center',
+                                cursor: 'pointer'
+                            }}
+                            onClick={() => fileInputN1.current.click()}
+                            >
+                                <input
+                                    ref={fileInputN1}
+                                    type="file"
+                                    accept=".csv"
+                                    onChange={handleFileN1}
+                                    style={{ display: 'none' }}
+                                />
+                                <div style={{ fontSize: '14px', color: '#a0a0a0' }}>
+                                    📊 Balance N-1 (optionnel - pour comparaison)
+                                </div>
+                                {balanceN1.length > 0 && (
+                                    <div style={{ color: '#00b894', marginTop: '10px', fontSize: '14px' }} className="slide-in">
+                                        ✅ {balanceN1.length} lignes importées
+                                    </div>
+                                )}
+                            </div>
+
+                            <button
+                                onClick={() => setStep(1)}
+                                style={{
+                                    marginTop: '20px',
+                                    padding: '12px 25px',
+                                    fontSize: '14px',
+                                    border: '1px solid rgba(255,255,255,0.2)',
+                                    borderRadius: '8px',
+                                    background: 'transparent',
+                                    color: '#a0a0a0'
+                                }}
+                            >
+                                ← Retour
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Step 3: Résultats */}
+                    {step === 3 && sigResultats && (
+                        <div className="fade-in" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+                            {/* Header résultats */}
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: '30px',
+                                flexWrap: 'wrap',
+                                gap: '15px'
+                            }} className="no-print">
+                                <div>
+                                    <h2 style={{ margin: 0, fontSize: '28px' }}>
+                                        📊 {entreprise.nom}
+                                    </h2>
+                                    <p style={{ margin: '5px 0 0', color: '#a0a0a0' }}>
+                                        {entreprise.ape} - {getBenchmark().label}
+                                    </p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                    <button
+                                        onClick={() => setShowSimulation(!showSimulation)}
+                                        style={{
+                                            padding: '12px 25px',
+                                            fontSize: '14px',
+                                            border: 'none',
+                                            borderRadius: '10px',
+                                            background: showSimulation ? '#e94560' : 'rgba(255,255,255,0.1)',
+                                            color: '#fff'
+                                        }}
+                                    >
+                                        🎛️ Simulation
+                                    </button>
+                                    <button
+                                        onClick={exportPDF}
+                                        style={{
+                                            padding: '12px 25px',
+                                            fontSize: '14px',
+                                            border: 'none',
+                                            borderRadius: '10px',
+                                            background: 'rgba(255,255,255,0.1)',
+                                            color: '#fff'
+                                        }}
+                                    >
+                                        📄 Export PDF
+                                    </button>
+                                    <button
+                                        onClick={() => { setStep(1); setBalanceN([]); setBalanceN1([]); setSigResultats(null); setSigResultatsN1(null); resetSimulations(); }}
+                                        style={{
+                                            padding: '12px 25px',
+                                            fontSize: '14px',
+                                            border: '1px solid rgba(255,255,255,0.2)',
+                                            borderRadius: '10px',
+                                            background: 'transparent',
+                                            color: '#a0a0a0'
+                                        }}
+                                    >
+                                        🔄 Nouvelle analyse
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Panneau simulation */}
+                            {showSimulation && (
+                                <div style={{
+                                    background: 'rgba(233, 69, 96, 0.1)',
+                                    borderRadius: '15px',
+                                    padding: '25px',
+                                    marginBottom: '25px',
+                                    border: '1px solid rgba(233, 69, 96, 0.3)'
+                                }} className="no-print slide-in">
+                                    <h3 style={{ margin: '0 0 20px', fontSize: '18px' }}>
+                                        🎛️ Mode "Et si..." - Simulez des variations
+                                    </h3>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+                                        {[
+                                            { key: 'ca', label: 'Chiffre d\'affaires', icon: '💰' },
+                                            { key: 'achats', label: 'Achats', icon: '🛒' },
+                                            { key: 'charges_ext', label: 'Charges externes', icon: '🏢' },
+                                            { key: 'personnel', label: 'Charges personnel', icon: '👥' }
+                                        ].map(({ key, label, icon }) => (
+                                            <div key={key}>
+                                                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
+                                                    {icon} {label}: <strong style={{ color: simulations[key] >= 0 ? '#00b894' : '#e94560' }}>
+                                                        {simulations[key] >= 0 ? '+' : ''}{simulations[key]}%
+                                                    </strong>
+                                                </label>
+                                                <input
+                                                    type="range"
+                                                    min="-30"
+                                                    max="30"
+                                                    value={simulations[key]}
+                                                    onChange={(e) => setSimulations({ ...simulations, [key]: parseInt(e.target.value) })}
+                                                    className="slider"
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div style={{ marginTop: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                        <button
+                                            onClick={handleSimulation}
+                                            style={{
+                                                padding: '12px 30px',
+                                                fontSize: '14px',
+                                                border: 'none',
+                                                borderRadius: '8px',
+                                                background: 'linear-gradient(135deg, #e94560, #ff6b6b)',
+                                                color: '#fff',
+                                                fontWeight: '600'
+                                            }}
+                                        >
+                                            Recalculer les SIG
+                                        </button>
+                                        <button
+                                            onClick={resetSimulations}
+                                            style={{
+                                                padding: '12px 20px',
+                                                fontSize: '14px',
+                                                border: '1px solid rgba(255,255,255,0.2)',
+                                                borderRadius: '8px',
+                                                background: 'transparent',
+                                                color: '#a0a0a0'
+                                            }}
+                                        >
+                                            Réinitialiser
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div id="rapport-sig">
+                                {/* Score et CA */}
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                                    gap: '25px',
+                                    marginBottom: '25px'
+                                }}>
+                                    <ScoreGauge score={calculerScore(sigResultats)} />
+                                    
+                                    <div style={{
+                                        background: 'rgba(255,255,255,0.05)',
+                                        borderRadius: '20px',
+                                        padding: '30px',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'center'
+                                    }}>
+                                        <div style={{ color: '#a0a0a0', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                                            Chiffre d'Affaires
+                                        </div>
+                                        <div style={{ fontSize: 'clamp(28px, 5vw, 36px)', fontWeight: '700', marginTop: '10px' }}>
+                                            {formatMoney(sigResultats.chiffre_affaires)}
+                                            {sigResultatsN1 && <Evolution valN={sigResultats.chiffre_affaires} valN1={sigResultatsN1.chiffre_affaires} />}
+                                        </div>
+                                        <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                            <div>
+                                                <div style={{ color: '#a0a0a0', fontSize: '12px' }}>EBE</div>
+                                                <div style={{ fontSize: '20px', fontWeight: '600', color: sigResultats.ebe >= 0 ? '#00b894' : '#e94560' }}>
+                                                    {formatMoney(sigResultats.ebe)}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div style={{ color: '#a0a0a0', fontSize: '12px' }}>Résultat Net</div>
+                                                <div style={{ fontSize: '20px', fontWeight: '600', color: sigResultats.resultat_net >= 0 ? '#00b894' : '#e94560' }}>
+                                                    {formatMoney(sigResultats.resultat_net)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Tableau SIG */}
+                                <div style={{
+                                    background: 'rgba(255,255,255,0.05)',
+                                    borderRadius: '20px',
+                                    padding: '30px',
+                                    marginBottom: '25px',
+                                    overflowX: 'auto'
+                                }}>
+                                    <h3 style={{ margin: '0 0 20px', fontSize: '20px' }}>
+                                        📈 Soldes Intermédiaires de Gestion
+                                    </h3>
+                                    <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
+                                        <thead>
+                                            <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.1)' }}>
+                                                <th style={{ textAlign: 'left', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>SIG</th>
+                                                <th style={{ textAlign: 'right', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>Montant</th>
+                                                <th style={{ textAlign: 'right', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>% CA</th>
+                                                <th style={{ textAlign: 'right', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>Secteur</th>
+                                                <th style={{ textAlign: 'center', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>Écart</th>
+                                                {sigResultatsN1 && <th style={{ textAlign: 'center', padding: '15px 10px', color: '#a0a0a0', fontWeight: '500' }}>Évol. N-1</th>}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {[
+                                                { label: 'Marge commerciale', key: 'marge_commerciale', pctKey: 'pct_marge_commerciale', benchKey: 'marge_commerciale' },
+                                                { label: 'Production de l\'exercice', key: 'production_exercice', pctKey: null, benchKey: null },
+                                                { label: 'Valeur ajoutée', key: 'valeur_ajoutee', pctKey: 'pct_valeur_ajoutee', benchKey: 'valeur_ajoutee', highlight: true },
+                                                { label: 'EBE', key: 'ebe', pctKey: 'pct_ebe', benchKey: 'ebe', highlight: true },
+                                                { label: 'Résultat d\'exploitation', key: 'resultat_exploitation', pctKey: 'pct_resultat_exploitation', benchKey: 'resultat_exploitation' },
+                                                { label: 'Résultat financier', key: 'resultat_financier', pctKey: null, benchKey: null },
+                                                { label: 'Résultat courant avant impôts', key: 'resultat_courant', pctKey: null, benchKey: null },
+                                                { label: 'Résultat exceptionnel', key: 'resultat_exceptionnel', pctKey: null, benchKey: null },
+                                                { label: 'Résultat net', key: 'resultat_net', pctKey: 'pct_resultat_net', benchKey: 'resultat_net', highlight: true }
+                                            ].map(({ label, key, pctKey, benchKey, highlight }) => {
+                                                const benchmark = getBenchmark();
+                                                const val = sigResultats[key];
+                                                const pct = pctKey ? sigResultats[pctKey] : null;
+                                                const bench = benchKey ? benchmark[benchKey] : null;
+                                                
+                                                return (
+                                                    <tr key={key} style={{ 
+                                                        borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                                        background: highlight ? 'rgba(233, 69, 96, 0.05)' : 'transparent'
+                                                    }} className={highlight ? 'highlight' : ''}>
+                                                        <td style={{ padding: '15px 10px', fontWeight: highlight ? '600' : '400' }}>
+                                                            {label}
+                                                        </td>
+                                                        <td style={{ 
+                                                            textAlign: 'right', 
+                                                            padding: '15px 10px',
+                                                            color: val >= 0 ? '#fff' : '#e94560',
+                                                            fontWeight: '600'
+                                                        }}>
+                                                            {formatMoney(val)}
+                                                        </td>
+                                                        <td style={{ textAlign: 'right', padding: '15px 10px', color: '#a0a0a0' }}>
+                                                            {pct !== null ? formatPct(pct) : '-'}
+                                                        </td>
+                                                        <td style={{ textAlign: 'right', padding: '15px 10px', color: '#a0a0a0' }}>
+                                                            {bench !== null ? formatPct(bench) : '-'}
+                                                        </td>
+                                                        <td style={{ textAlign: 'center', padding: '15px 10px' }}>
+                                                            {pct !== null && bench !== null ? (
+                                                                <CompareIndicator value={pct} benchmark={bench} />
+                                                            ) : '-'}
+                                                        </td>
+                                                        {sigResultatsN1 && (
+                                                            <td style={{ textAlign: 'center', padding: '15px 10px' }}>
+                                                                <Evolution valN={val} valN1={sigResultatsN1[key]} />
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {/* Diagnostic */}
+                                <div style={{
+                                    background: 'rgba(255,255,255,0.05)',
+                                    borderRadius: '20px',
+                                    padding: '30px'
+                                }}>
+                                    <h3 style={{ margin: '0 0 20px', fontSize: '20px' }}>
+                                        💡 Diagnostic automatique
+                                    </h3>
+                                    {genererDiagnostic(sigResultats, calculerScore(sigResultats)).map((diag, i) => (
+                                        <div key={i} style={{
+                                            background: 'rgba(255,255,255,0.03)',
+                                            borderRadius: '12px',
+                                            padding: '15px 20px',
+                                            marginBottom: '10px',
+                                            borderLeft: '4px solid #e94560',
+                                            fontSize: '15px',
+                                            lineHeight: '1.6'
+                                        }} className="diagnostic">
+                                            {diag}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Footer */}
+                    <div style={{
+                        textAlign: 'center',
+                        marginTop: '50px',
+                        padding: '20px',
+                        color: '#666',
+                        fontSize: '13px'
+                    }} className="no-print">
+                        SIG Express v1.0 • Outil gratuit pour entrepreneurs<br/>
+                        <span style={{ fontSize: '11px', opacity: 0.7 }}>Les benchmarks sectoriels sont des moyennes indicatives</span>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<SIGExpress />);
+    </script>
+</body>
+</html>

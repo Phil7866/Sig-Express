@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1200, height=630">
+    <title>OG Image - SIG Express</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1200px;
+            height: 630px;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0a12 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Background effects */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+        }
+        
+        .bg-glow-1 {
+            top: -200px;
+            right: -100px;
+            background: #e94560;
+        }
+        
+        .bg-glow-2 {
+            bottom: -300px;
+            left: -200px;
+            background: #ff6b6b;
+            opacity: 0.2;
+        }
+        
+        /* Grid pattern */
+        .grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Content */
+        .content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            width: 100%;
+            padding: 60px 80px;
+        }
+        
+        .left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .right {
+            width: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Logo */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .logo-icon {
+            font-size: 40px;
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Title */
+        h1 {
+            font-size: 64px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+        }
+        
+        h1 span {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Subtitle */
+        .subtitle {
+            font-size: 24px;
+            color: #a0a0b0;
+            line-height: 1.5;
+            margin-bottom: 40px;
+        }
+        
+        /* Tags */
+        .tags {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .tag-icon {
+            color: #00b894;
+        }
+        
+        /* Preview card */
+        .preview-card {
+            width: 380px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .preview-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .score-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        
+        .score-value {
+            font-size: 72px;
+            font-weight: 900;
+            color: #00b894;
+            text-shadow: 0 0 40px rgba(0, 184, 148, 0.5);
+        }
+        
+        .score-bar {
+            height: 8px;
+            background: #2d3436;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .score-fill {
+            width: 78%;
+            height: 100%;
+            background: linear-gradient(90deg, #00b894, #00cec9);
+            border-radius: 4px;
+        }
+        
+        .score-status {
+            color: #00b894;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        /* Mini table */
+        .mini-table {
+            margin-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+        }
+        
+        .table-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        
+        .table-label {
+            color: #888;
+        }
+        
+        .table-value {
+            font-weight: 600;
+        }
+        
+        .table-badge {
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        
+        .badge-green {
+            color: #00b894;
+        }
+        
+        .badge-red {
+            color: #e94560;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="grid-pattern"></div>
+    
+    <div class="content">
+        <div class="left">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <span class="logo-text">SIG Express</span>
+            </div>
+            
+            <h1>Vos <span>SIG</span> en<br>30 secondes</h1>
+            
+            <p class="subtitle">
+                Calculez gratuitement vos Soldes Intermédiaires<br>
+                de Gestion avec benchmarks sectoriels.
+            </p>
+            
+            <div class="tags">
+                <div class="tag">
+                    <span class="tag-icon">✓</span>
+                    <span>100% Gratuit</span>
+                </div>
+                <div class="tag">
+                    <span class="tag-icon">✓</span>
+                    <span>Sans inscription</span>
+                </div>
+                <div class="tag">
+                    <span class="tag-icon">✓</span>
+                    <span>Confidentiel</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right">
+            <div class="preview-card">
+                <div class="preview-header">
+                    <div class="score-label">Score de Santé</div>
+                    <div class="score-value">78</div>
+                    <div class="score-bar">
+                        <div class="score-fill"></div>
+                    </div>
+                    <div class="score-status">Bonne santé</div>
+                </div>
+                
+                <div class="mini-table">
+                    <div class="table-row">
+                        <span class="table-label">EBE</span>
+                        <span class="table-value">
+                            12,4%
+                            <span class="table-badge badge-green">🟢 +3pts</span>
+                        </span>
+                    </div>
+                    <div class="table-row">
+                        <span class="table-label">Valeur Ajoutée</span>
+                        <span class="table-value">
+                            38,2%
+                            <span class="table-badge badge-green">🟢 +5pts</span>
+                        </span>
+                    </div>
+                    <div class="table-row">
+                        <span class="table-label">Résultat Net</span>
+                        <span class="table-value">
+                            4,1%
+                            <span class="table-badge badge-red">🔴 -1pt</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

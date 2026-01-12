@@ -1,0 +1,55 @@
+compte;libelle;debit;credit
+701000;Ventes de produits finis;0;185000
+706000;Prestations de services;0;95000
+707000;Ventes de marchandises;0;45000
+709000;Rabais, remises accordés;8500;0
+601000;Achats stockés - Matières premières;42000;0
+602000;Achats stockés - Autres approvisionnements;15000;0
+603100;Variation stocks matières premières;3500;0
+607000;Achats de marchandises;28000;0
+606100;Fournitures non stockables (eau, énergie);8200;0
+606300;Fournitures d'entretien;2100;0
+606400;Fournitures administratives;1800;0
+611000;Sous-traitance générale;12000;0
+612000;Redevances de crédit-bail;4500;0
+613000;Locations;18000;0
+614000;Charges locatives;2400;0
+615000;Entretien et réparations;3200;0
+616000;Primes d'assurance;4800;0
+618000;Divers;1500;0
+621000;Personnel extérieur;8500;0
+622000;Rémunérations d'intermédiaires;6200;0
+623000;Publicité, publications;9500;0
+624000;Transports de biens;4100;0
+625000;Déplacements, missions;7800;0
+626000;Frais postaux et télécommunications;3600;0
+627000;Services bancaires;1200;0
+631000;Impôts, taxes sur rémunérations;12500;0
+633000;Impôts, taxes et versements assimilés;3200;0
+635000;Autres impôts et taxes;1800;0
+641000;Rémunérations du personnel;95000;0
+645000;Charges de sécurité sociale;38000;0
+647000;Autres charges sociales;4500;0
+651000;Redevances pour concessions;2000;0
+654000;Pertes sur créances irrécouvrables;1500;0
+661000;Charges d'intérêts;4200;0
+665000;Escomptes accordés;800;0
+671000;Charges exceptionnelles sur opérations gestion;1200;0
+675000;Valeurs comptables éléments actifs cédés;3500;0
+681100;Dotations amortissements immobilisations;15000;0
+681400;Dotations provisions exploitation;3000;0
+686000;Dotations financières;500;0
+687000;Dotations exceptionnelles;1000;0
+691000;Participation des salariés;4500;0
+695000;Impôts sur les bénéfices;8200;0
+713000;Variation des stocks;0;2500
+741000;Subventions d'exploitation;0;5000
+751000;Redevances pour concessions;0;1500
+761000;Produits de participations;0;2000
+762000;Produits des autres immobilisations;0;500
+764000;Revenus des VMP;0;300
+771000;Produits exceptionnels sur opérations gestion;0;800
+775000;Produits des cessions éléments actifs;0;5000
+781000;Reprises sur amortissements et provisions;0;4000
+786000;Reprises provisions financières;0;200
+787000;Reprises provisions exceptionnelles;0;500

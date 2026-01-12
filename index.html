@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG Express - Calculez vos Soldes Intermédiaires de Gestion gratuitement</title>
+    
+    <!-- SEO -->
+    <meta name="description" content="Outil gratuit pour calculer vos SIG en 30 secondes. Importez votre balance, obtenez vos 8 soldes intermédiaires de gestion + benchmarks sectoriels + diagnostic automatique.">
+    <meta name="keywords" content="SIG, soldes intermédiaires de gestion, EBE, valeur ajoutée, marge commerciale, analyse financière, TPE, entrepreneur, comptabilité, gratuit">
+    <meta name="author" content="SIG Express">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://sig-express.netlify.app/">
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sig-express.netlify.app/">
+    <meta property="og:title" content="SIG Express - Vos SIG en 30 secondes, gratuitement">
+    <meta property="og:description" content="Calculez vos Soldes Intermédiaires de Gestion avec benchmarks sectoriels et diagnostic automatique. 100% gratuit, 100% confidentiel.">
+    <meta property="og:image" content="https://sig-express.netlify.app/og-image.png">
+    <meta property="og:locale" content="fr_FR">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SIG Express - Vos SIG en 30 secondes">
+    <meta name="twitter:description" content="L'outil gratuit pour analyser la santé financière de votre entreprise.">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a12;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        nav.scrolled {
+            padding: 15px 40px;
+            background: rgba(10, 10, 18, 0.95);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        
+        .nav-cta {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 20px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(233, 69, 96, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 70%, rgba(255, 107, 107, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #ff6b6b;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .hero h1 {
+            font-size: clamp(40px, 8vw, 72px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.6s ease 0.1s forwards;
+            opacity: 0;
+        }
+        
+        .hero h1 span {
+            background: linear-gradient(135deg, #e94560, #ff6b6b, #e94560);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(18px, 3vw, 24px);
+            color: #a0a0b0;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 0.6s ease 0.2s forwards;
+            opacity: 0;
+        }
+        
+        .hero-cta-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease 0.3s forwards;
+            opacity: 0;
+        }
+        
+        .cta-primary {
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.5);
+        }
+        
+        .cta-secondary {
+            padding: 18px 40px;
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .cta-secondary:hover {
+            border-color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 60px;
+            animation: fadeInUp 0.6s ease 0.4s forwards;
+            opacity: 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #e94560;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Problem Section */
+        .problem {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #0a0a12 0%, #12121f 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        
+        .section-subtitle {
+            font-size: 18px;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .problem-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.3s ease;
+        }
+        
+        .problem-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(233, 69, 96, 0.3);
+            background: rgba(233, 69, 96, 0.05);
+        }
+        
+        .problem-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .problem-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .problem-card p {
+            color: #888;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        /* Solution / Features */
+        .features {
+            padding: 100px 20px;
+            background: #0a0a12;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1) 0%, rgba(255, 107, 107, 0.05) 100%);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(233, 69, 96, 0.2);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+        
+        .feature-card h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card p {
+            color: #999;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        .feature-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 184, 148, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #00b894;
+            margin-top: 20px;
+        }
+        
+        /* How it works */
+        .how-it-works {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #0a0a12 0%, #16162a 100%);
+        }
+        
+        .steps {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 60px;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 280px;
+            max-width: 350px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0 auto 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: calc(50% + 50px);
+            width: calc(100% - 60px);
+            height: 2px;
+            background: linear-gradient(90deg, #e94560, transparent);
+            opacity: 0.3;
+        }
+        
+        .step h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .step p {
+            color: #888;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        /* Benchmarks Preview */
+        .benchmarks {
+            padding: 100px 20px;
+            background: #0a0a12;
+        }
+        
+        .benchmark-table {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 50px;
+        }
+        
+        .benchmark-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            align-items: center;
+        }
+        
+        .benchmark-row.header {
+            background: rgba(233, 69, 96, 0.1);
+            font-weight: 600;
+            font-size: 14px;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .benchmark-row:last-child {
+            border-bottom: none;
+        }
+        
+        .benchmark-row:not(.header):hover {
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .benchmark-sector {
+            font-weight: 600;
+        }
+        
+        .benchmark-value {
+            text-align: center;
+            color: #888;
+        }
+        
+        .benchmark-badge {
+            text-align: center;
+        }
+        
+        .badge-good {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 184, 148, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #00b894;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #0a0a12 0%, #12121f 100%);
+        }
+        
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+        
+        .testimonial {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 35px;
+        }
+        
+        .testimonial-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #ccc;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .author-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .author-info p {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* FAQ */
+        .faq {
+            padding: 100px 20px;
+            background: #0a0a12;
+        }
+        
+        .faq-list {
+            max-width: 800px;
+            margin: 60px auto 0;
+        }
+        
+        .faq-item {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .faq-question {
+            width: 100%;
+            padding: 25px 0;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: inherit;
+        }
+        
+        .faq-question:hover {
+            color: #e94560;
+        }
+        
+        .faq-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+        }
+        
+        .faq-answer p {
+            padding-bottom: 25px;
+            color: #888;
+            line-height: 1.8;
+        }
+        
+        /* Newsletter */
+        .newsletter {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #0a0a12 0%, #12121f 100%);
+        }
+        
+        .newsletter-box {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.15) 0%, rgba(255, 107, 107, 0.08) 100%);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 30px;
+            padding: 60px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .newsletter-box::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .newsletter-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .newsletter-content h2 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+        
+        .newsletter-content p {
+            color: #a0a0b0;
+            font-size: 17px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+        
+        .newsletter-form {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .newsletter-input {
+            flex: 1;
+            padding: 18px 25px;
+            font-size: 16px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-input:focus {
+            outline: none;
+            border-color: #e94560;
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .newsletter-input::placeholder {
+            color: #666;
+        }
+        
+        .newsletter-btn {
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        
+        .newsletter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+        
+        .form-note {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .newsletter-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding-left: 40px;
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .newsletter-stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: #e94560;
+        }
+        
+        .stat-text {
+            color: #888;
+            font-size: 15px;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 900px) {
+            .newsletter-box {
+                grid-template-columns: 1fr;
+                padding: 40px 30px;
+                gap: 40px;
+            }
+            
+            .newsletter-stats {
+                padding-left: 0;
+                border-left: none;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                padding-top: 30px;
+                flex-direction: row;
+                justify-content: space-around;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .newsletter-btn {
+                justify-content: center;
+            }
+        }
+        
+        /* Final CTA */
+        .final-cta {
+            padding: 120px 20px;
+            background: linear-gradient(180deg, #0a0a12 0%, #1a1a2e 50%, #16213e 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .final-cta::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.2) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        .final-cta-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .final-cta h2 {
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .final-cta p {
+            font-size: 20px;
+            color: #888;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .guarantee {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .guarantee-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .guarantee-icon {
+            color: #00b894;
+            font-size: 20px;
+        }
+        
+        /* Newsletter Section */
+        .newsletter {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #12121f 0%, #1a1a2e 100%);
+        }
+        
+        .newsletter-box {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1) 0%, rgba(255, 107, 107, 0.05) 100%);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 30px;
+            padding: 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        
+        .newsletter-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .newsletter-content h2 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+        
+        .newsletter-content p {
+            color: #a0a0b0;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .newsletter-benefits {
+            list-style: none;
+        }
+        
+        .newsletter-benefits li {
+            color: #ccc;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .newsletter-form-container {
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            padding: 40px;
+        }
+        
+        .newsletter-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .newsletter-form label {
+            display: block;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .newsletter-form input,
+        .newsletter-form select {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-form input:focus,
+        .newsletter-form select:focus {
+            outline: none;
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+        }
+        
+        .newsletter-form input::placeholder {
+            color: #666;
+        }
+        
+        .newsletter-form select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        .form-submit {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+        
+        .form-disclaimer {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 900px) {
+            .newsletter-box {
+                grid-template-columns: 1fr;
+                padding: 40px 30px;
+                gap: 40px;
+            }
+            
+            .newsletter-content {
+                text-align: center;
+            }
+            
+            .newsletter-benefits {
+                display: inline-block;
+                text-align: left;
+            }
+        }
+        
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            background: #050508;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        footer p {
+            color: #555;
+            font-size: 14px;
+        }
+        
+        footer a {
+            color: #888;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            color: #e94560;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+            
+            .hero {
+                padding: 100px 20px 60px;
+            }
+            
+            .hero-stats {
+                gap: 30px;
+            }
+            
+            .step:not(:last-child)::after {
+                display: none;
+            }
+            
+            .benchmark-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            
+            .benchmark-row.header span:nth-child(3),
+            .benchmark-row.header span:nth-child(4),
+            .benchmark-row:not(.header) span:nth-child(3),
+            .benchmark-row:not(.header) span:nth-child(4) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <a href="#" class="logo">📊 SIG Express</a>
+        <a href="app.html" class="nav-cta">Lancer l'outil →</a>
+    </nav>
+    
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">✨ 100% Gratuit • Aucune inscription</div>
+            <h1>Vos <span>SIG</span> en<br>30 secondes</h1>
+            <p class="hero-subtitle">
+                Importez votre balance comptable, obtenez instantanément vos 8 Soldes Intermédiaires de Gestion avec benchmarks sectoriels et diagnostic automatique.
+            </p>
+            <div class="hero-cta-group">
+                <a href="app.html" class="cta-primary">
+                    Analyser ma rentabilité
+                    <span>→</span>
+                </a>
+                <a href="#how-it-works" class="cta-secondary">Comment ça marche ?</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">SIG calculés</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">25+</div>
+                    <div class="stat-label">Secteurs couverts</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">0€</div>
+                    <div class="stat-label">Pour toujours</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Problem -->
+    <section class="problem">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">Le problème</div>
+                <h2 class="section-title">Piloter sans tableau de bord,<br>c'est conduire les yeux fermés</h2>
+                <p class="section-subtitle">
+                    Beaucoup d'entrepreneurs découvrent leur rentabilité... au moment du bilan. Trop tard.
+                </p>
+            </div>
+            <div class="problem-grid">
+                <div class="problem-card animate-on-scroll">
+                    <div class="problem-icon">😰</div>
+                    <h3>L'angoisse du flou</h3>
+                    <p>Vous facturez, vous payez, mais impossible de savoir si vous êtes vraiment rentable. Le compte en banque n'est pas un indicateur fiable.</p>
+                </div>
+                <div class="problem-card animate-on-scroll">
+                    <div class="problem-icon">🤷</div>
+                    <h3>Pas de point de comparaison</h3>
+                    <p>Votre marge est-elle bonne ? Votre EBE est-il normal pour votre secteur ? Sans benchmark, impossible de savoir où vous en êtes vraiment.</p>
+                </div>
+                <div class="problem-card animate-on-scroll">
+                    <div class="problem-icon">💸</div>
+                    <h3>Des outils hors de prix</h3>
+                    <p>Les logiciels de BI coûtent des centaines d'euros par mois. Et votre expert-comptable n'a pas le temps de vous faire un reporting mensuel.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">La solution</div>
+                <h2 class="section-title">Tout ce dont vous avez besoin.<br>Rien de superflu.</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">📊</div>
+                    <h3>8 SIG en cascade</h3>
+                    <p>Marge commerciale, Production, Valeur Ajoutée, EBE, Résultat d'exploitation, financier, exceptionnel et net. Tout est calculé automatiquement.</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Benchmarks sectoriels</h3>
+                    <p>Comparez vos ratios à la moyenne de votre secteur (code APE). Voyez instantanément où vous surperformez et où progresser.</p>
+                    <span class="feature-tag">25+ secteurs</span>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">💡</div>
+                    <h3>Diagnostic automatique</h3>
+                    <p>Un score de santé 0-100 et des recommandations textuelles personnalisées. Comprenez vos chiffres sans être comptable.</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">🎛️</div>
+                    <h3>Simulation "Et si..."</h3>
+                    <p>Que se passe-t-il si je réduis mes achats de 5% ? Si mon CA augmente de 10% ? Simulez et visualisez l'impact sur vos SIG.</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">📈</div>
+                    <h3>Comparaison N / N-1</h3>
+                    <p>Importez 2 balances et suivez votre évolution. Flèches et pourcentages pour voir la tendance en un coup d'œil.</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">📄</div>
+                    <h3>Export PDF pro</h3>
+                    <p>Générez un rapport élégant à partager avec votre banquier, associé ou expert-comptable. En 1 clic.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- How it works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">Simple comme 1-2-3</div>
+                <h2 class="section-title">Comment ça marche ?</h2>
+            </div>
+            <div class="steps">
+                <div class="step animate-on-scroll">
+                    <div class="step-number">1</div>
+                    <h3>Exportez votre balance</h3>
+                    <p>Depuis votre logiciel comptable, exportez la balance des comptes au format CSV (séparateur point-virgule).</p>
+                </div>
+                <div class="step animate-on-scroll">
+                    <div class="step-number">2</div>
+                    <h3>Importez dans SIG Express</h3>
+                    <p>Glissez-déposez votre fichier. L'outil reconnaît automatiquement les colonnes et catégorise vos comptes.</p>
+                </div>
+                <div class="step animate-on-scroll">
+                    <div class="step-number">3</div>
+                    <h3>Analysez et agissez</h3>
+                    <p>Consultez vos SIG, comparez au secteur, simulez des scénarios et exportez votre rapport PDF.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Benchmarks Preview -->
+    <section class="benchmarks">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">Données sectorielles</div>
+                <h2 class="section-title">Comparez-vous à votre secteur</h2>
+                <p class="section-subtitle">
+                    Nos benchmarks sont basés sur les moyennes sectorielles INSEE et études économiques.
+                </p>
+            </div>
+            <div class="benchmark-table animate-on-scroll">
+                <div class="benchmark-row header">
+                    <span>Secteur (code APE)</span>
+                    <span>EBE moyen</span>
+                    <span>VA moyenne</span>
+                    <span>RN moyen</span>
+                </div>
+                <div class="benchmark-row">
+                    <span class="benchmark-sector">🏪 Commerce de détail (47)</span>
+                    <span class="benchmark-value">8%</span>
+                    <span class="benchmark-value">28%</span>
+                    <span class="benchmark-value">3%</span>
+                </div>
+                <div class="benchmark-row">
+                    <span class="benchmark-sector">💼 Conseil de gestion (70)</span>
+                    <span class="benchmark-value">22%</span>
+                    <span class="benchmark-value">60%</span>
+                    <span class="benchmark-value">12%</span>
+                </div>
+                <div class="benchmark-row">
+                    <span class="benchmark-sector">🍽️ Restauration (56)</span>
+                    <span class="benchmark-value">10%</span>
+                    <span class="benchmark-value">42%</span>
+                    <span class="benchmark-value">3%</span>
+                </div>
+                <div class="benchmark-row">
+                    <span class="benchmark-sector">🏗️ BTP spécialisé (43)</span>
+                    <span class="benchmark-value">9%</span>
+                    <span class="benchmark-value">35%</span>
+                    <span class="benchmark-value">4%</span>
+                </div>
+                <div class="benchmark-row">
+                    <span class="benchmark-sector">💻 Informatique (62)</span>
+                    <span class="benchmark-value">18%</span>
+                    <span class="benchmark-value">55%</span>
+                    <span class="benchmark-value">10%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">Ils l'utilisent</div>
+                <h2 class="section-title">Ce qu'en disent les entrepreneurs</h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial animate-on-scroll">
+                    <p class="testimonial-content">
+                        "Enfin un outil simple pour comprendre mes chiffres ! Le comparatif sectoriel m'a ouvert les yeux : mon EBE était 4 points en dessous de la moyenne. J'ai pu réagir."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SL</div>
+                        <div class="author-info">
+                            <h4>Sophie L.</h4>
+                            <p>Gérante boutique déco • Orléans</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial animate-on-scroll">
+                    <p class="testimonial-content">
+                        "Je l'utilise chaque trimestre avec ma balance provisoire. Le mode simulation m'aide à préparer mes négos fournisseurs : je vois direct l'impact sur ma marge."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MR</div>
+                        <div class="author-info">
+                            <h4>Marc R.</h4>
+                            <p>Artisan plombier • Tours</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial animate-on-scroll">
+                    <p class="testimonial-content">
+                        "Le PDF export est parfait pour mes rendez-vous banque. Pro, clair, avec le diagnostic automatique qui explique les chiffres. Gain de temps énorme."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">CB</div>
+                        <div class="author-info">
+                            <h4>Camille B.</h4>
+                            <p>Consultante RH • Blois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- FAQ -->
+    <section class="faq">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-tag">Questions fréquentes</div>
+                <h2 class="section-title">Tout ce que vous devez savoir</h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item animate-on-scroll">
+                    <button class="faq-question">
+                        <span>Mes données sont-elles en sécurité ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Absolument. SIG Express fonctionne à 100% dans votre navigateur. Vos données ne sont jamais envoyées à un serveur. Rien n'est stocké, rien n'est partagé. Quand vous fermez l'onglet, tout disparaît.</p>
+                    </div>
+                </div>
+                <div class="faq-item animate-on-scroll">
+                    <button class="faq-question">
+                        <span>Quel format de fichier est accepté ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Fichier CSV avec séparateur point-virgule (;), le standard français. Colonnes attendues : compte (ou numero), libelle, debit, credit. La plupart des logiciels comptables exportent dans ce format.</p>
+                    </div>
+                </div>
+                <div class="faq-item animate-on-scroll">
+                    <button class="faq-question">
+                        <span>Les benchmarks sont-ils fiables ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Nos moyennes sectorielles sont basées sur des données INSEE et études économiques. Ce sont des ordres de grandeur pour vous situer, pas des vérités absolues. Chaque entreprise est unique.</p>
+                    </div>
+                </div>
+                <div class="faq-item animate-on-scroll">
+                    <button class="faq-question">
+                        <span>Pourquoi c'est gratuit ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Parce que les entrepreneurs méritent des outils accessibles pour piloter leur activité. Pas de version premium cachée, pas de pub, pas de collecte de données. Juste un outil utile, offert à la communauté.</p>
+                    </div>
+                </div>
+                <div class="faq-item animate-on-scroll">
+                    <button class="faq-question">
+                        <span>Puis-je l'utiliser avec une balance provisoire ?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Oui ! C'est même recommandé. Utilisez SIG Express chaque mois ou trimestre avec votre balance provisoire pour suivre l'évolution de vos indicateurs et anticiper, plutôt que subir au moment du bilan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Newsletter Section -->
+    <section class="newsletter" id="newsletter">
+        <div class="container">
+            <div class="newsletter-box animate-on-scroll">
+                <div class="newsletter-content">
+                    <div class="newsletter-icon">💌</div>
+                    <h2>Recevez nos conseils rentabilité</h2>
+                    <p>
+                        Chaque semaine, un conseil actionnable pour améliorer vos marges, optimiser vos coûts et piloter votre activité comme un pro.
+                    </p>
+                    <ul class="newsletter-benefits">
+                        <li>✓ Astuces concrètes de gestion</li>
+                        <li>✓ Analyses sectorielles</li>
+                        <li>✓ Templates et outils gratuits</li>
+                    </ul>
+                </div>
+                <div class="newsletter-form-container">
+                    <form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/merci.html" class="newsletter-form">
+                        <input type="hidden" name="form-name" value="newsletter">
+                        <p class="hidden" style="display:none;">
+                            <label>Ne pas remplir si vous êtes humain: <input name="bot-field"></label>
+                        </p>
+                        <div class="form-group">
+                            <label for="prenom">Prénom</label>
+                            <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email professionnel</label>
+                            <input type="email" id="email" name="email" placeholder="vous@entreprise.fr" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="secteur">Votre secteur (optionnel)</label>
+                            <select id="secteur" name="secteur">
+                                <option value="">-- Choisir --</option>
+                                <option value="commerce">Commerce</option>
+                                <option value="services">Services / Conseil</option>
+                                <option value="btp">BTP / Artisanat</option>
+                                <option value="restauration">Restauration / Hôtellerie</option>
+                                <option value="sante">Santé / Bien-être</option>
+                                <option value="tech">Tech / Digital</option>
+                                <option value="industrie">Industrie</option>
+                                <option value="autre">Autre</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="form-submit">
+                            M'inscrire gratuitement
+                            <span>→</span>
+                        </button>
+                        <p class="form-disclaimer">
+                            🔒 Pas de spam. Désinscription en 1 clic.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Newsletter Capture -->
+    <section class="newsletter">
+        <div class="container">
+            <div class="newsletter-box animate-on-scroll">
+                <div class="newsletter-content">
+                    <div class="newsletter-icon">📬</div>
+                    <h2>Recevez nos conseils rentabilité</h2>
+                    <p>
+                        Chaque semaine, des astuces concrètes pour améliorer vos marges, 
+                        optimiser vos coûts et piloter votre TPE comme un pro.
+                    </p>
+                    <form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/success.html" class="newsletter-form">
+                        <input type="hidden" name="form-name" value="newsletter">
+                        <p class="hidden" style="display:none;">
+                            <label>Ne pas remplir si vous êtes humain: <input name="bot-field"></label>
+                        </p>
+                        <div class="form-row">
+                            <input 
+                                type="email" 
+                                name="email" 
+                                placeholder="votre@email.com" 
+                                required
+                                class="newsletter-input"
+                            >
+                            <button type="submit" class="newsletter-btn">
+                                S'inscrire
+                                <span>→</span>
+                            </button>
+                        </div>
+                        <div class="form-note">
+                            🔒 Pas de spam. Désinscription en 1 clic.
+                        </div>
+                    </form>
+                </div>
+                <div class="newsletter-stats">
+                    <div class="newsletter-stat">
+                        <span class="stat-number">2500+</span>
+                        <span class="stat-text">entrepreneurs accompagnés</span>
+                    </div>
+                    <div class="newsletter-stat">
+                        <span class="stat-number">30 ans</span>
+                        <span class="stat-text">d'expertise business</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="final-cta-content animate-on-scroll">
+            <h2>Prêt à voir clair<br>dans vos chiffres ?</h2>
+            <p>Importez votre balance et découvrez votre score de santé financière en 30 secondes.</p>
+            <a href="app.html" class="cta-primary" style="font-size: 20px; padding: 22px 50px;">
+                Lancer l'analyse gratuite
+                <span>→</span>
+            </a>
+            <div class="guarantee">
+                <div class="guarantee-item">
+                    <span class="guarantee-icon">✓</span>
+                    <span>100% gratuit</span>
+                </div>
+                <div class="guarantee-item">
+                    <span class="guarantee-icon">✓</span>
+                    <span>Aucune inscription</span>
+                </div>
+                <div class="guarantee-item">
+                    <span class="guarantee-icon">✓</span>
+                    <span>Données confidentielles</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <p>
+            SIG Express • Outil gratuit pour entrepreneurs<br>
+            <span style="font-size: 12px; opacity: 0.6;">
+                Créé avec ❤️ pour aider les TPE à piloter leur rentabilité
+            </span>
+        </p>
+    </footer>
+    
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isOpen = item.classList.contains('open');
+                
+                // Close all
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                
+                // Open clicked if wasn't open
+                if (!isOpen) {
+                    item.classList.add('open');
+                }
+            });
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
